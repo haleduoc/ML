@@ -1,0 +1,91 @@
+<mxfile host="Electron" agent="Gemini">
+  <diagram id="pipeline-churn" name="Pipeline Chống Data Leakage">
+    <mxGraphModel dx="1762" dy="792" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="850" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;align=center;verticalAlign=middle;resizable=1;points=[];autosize=0;strokeColor=none;fillColor=none;fontSize=15;fontColor=#1e293b;fontFamily=Helvetica;" value="&lt;b&gt;SƠ ĐỒ LUỒNG PIPELINE TIỀN XỬ LÝ &amp;amp; HUẤN LUYỆN CHỐNG RÒ RỈ DỮ LIỆU&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#64748b&quot; style=&quot;font-size: 12px;&quot;&gt;Đề tài: Dự đoán khách hàng rời bỏ dịch vụ viễn thông (Telco Customer Churn)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="45" width="1120" x="40" y="15" as="geometry" />
+        </mxCell>
+        <mxCell id="raw" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#475569;strokeWidth=1.5;fontSize=12;fontColor=#1e293b;fontFamily=Helvetica;spacing=6;" value="&lt;b&gt;1. Dữ liệu thô (Telco-Customer-Churn.csv)&lt;/b&gt;&lt;br&gt;7.043 dòng × 21 cột (tỷ lệ Churn = Yes: 26,54%)&lt;br&gt;Bỏ &lt;i&gt;customerID&lt;/i&gt;; tách nhãn y = (Churn == &#39;Yes&#39;)" vertex="1">
+          <mxGeometry height="90" width="420" x="40" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="split" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;strokeWidth=1.5;fontSize=12;fontColor=#1e3a8a;fontFamily=Helvetica;spacing=6;" value="&lt;b&gt;2. Chia tập Train / Test độc lập (80 / 20 — Stratified)&lt;/b&gt;&lt;br&gt;&amp;nbsp;train_test_split(..., test_size=0.20, stratify=y, random_state=42)&lt;br&gt;Lưu chỉ số cố định: &lt;b&gt;train_idx.csv&lt;/b&gt; (5.634 dòng) &amp;amp; &lt;b&gt;test_idx.csv&lt;/b&gt; (1.409 dòng)" vertex="1">
+          <mxGeometry height="90" width="600" x="560" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="e_raw_split" edge="1" parent="1" source="raw" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.5;endArrow=block;endFill=1;" target="split" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="barrier" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef2f2;strokeColor=#dc2626;strokeWidth=1.2;dashed=1;fontSize=11;fontColor=#b91c1c;fontFamily=Helvetica;" value="&lt;b&gt;RANH GIỚI CHỐNG DATA LEAKAGE: Tách Train / Test TRƯỚC mọi bước có .fit()&lt;/b&gt;" vertex="1">
+          <mxGeometry height="28" width="1120" x="40" y="195" as="geometry" />
+        </mxCell>
+        <mxCell id="cv_container" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#2563eb;strokeWidth=1.5;dashed=1;verticalAlign=top;spacingTop=8;fontSize=12;fontColor=#1d4ed8;fontFamily=Helvetica;" value="&lt;b&gt;3. TẬP TRAIN (80% — 5.634 dòng) | StratifiedKFold(n_splits=5, shuffle=True, random_state=42)&lt;/b&gt;" vertex="1">
+          <mxGeometry height="560" width="780" x="40" y="245" as="geometry" />
+        </mxCell>
+        <mxCell id="train_fold" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f0fdfa;strokeColor=#0d9488;strokeWidth=1.5;fontSize=12;fontColor=#134e4a;fontFamily=Helvetica;" value="&lt;b&gt;Train Fold (4/5 ≈ 4.507 dòng)&lt;/b&gt;&lt;br&gt;Học tham số (.fit_transform) bên trong từng fold" vertex="1">
+          <mxGeometry height="70" width="340" x="70" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="val_fold" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fffbeb;strokeColor=#d97706;strokeWidth=1.5;fontSize=12;fontColor=#78350f;fontFamily=Helvetica;" value="&lt;b&gt;Validation Fold (1/5 ≈ 1.127 dòng)&lt;/b&gt;&lt;br&gt;CHỈ biến đổi (.transform) &amp;amp; dự đoán — KHÔNG .fit()" vertex="1">
+          <mxGeometry height="70" width="340" x="450" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="pipe_container" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1e293b;strokeWidth=1.8;verticalAlign=top;spacingTop=8;fontSize=12;fontColor=#0f172a;fontFamily=Helvetica;" value="&lt;b&gt;Scikit-learn Pipeline -build_pipeline(model, use_fe=True)&lt;/b&gt;" vertex="1">
+          <mxGeometry height="390" width="720" x="70" y="395" as="geometry" />
+        </mxCell>
+        <mxCell id="step_fe" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f3ff;strokeColor=#7c3aed;strokeWidth=1.4;fontSize=11.5;fontColor=#2e1065;fontFamily=Helvetica;spacing=5;" value="&lt;b&gt;Bước A: TelcoFeatureEngineer (Quy tắc tĩnh theo từng dòng - KHÔNG học từ dữ liệu)&lt;/b&gt;&lt;br&gt;Ép &lt;i&gt;TotalCharges&lt;/i&gt; sang số (pd.to_numeric(..., errors=&#39;coerce&#39;))&lt;br&gt;&lt;b&gt;num_services&lt;/b&gt;: Đếm số dịch vụ &#39;Yes&#39; trên 8 cột | &lt;b&gt;is_autopay&lt;/b&gt;: 1 nếu PaymentMethod chứa &#39;automatic&#39;&lt;br&gt;&lt;b&gt;tenure_group&lt;/b&gt;: Chia mốc cố định 0–12, 13–24, 25–48, 49–72 tháng" vertex="1">
+          <mxGeometry height="100" width="670" x="95" y="435" as="geometry" />
+        </mxCell>
+        <mxCell id="step_ct" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f0fdfa;strokeColor=#0f766e;strokeWidth=1.4;verticalAlign=top;spacingTop=6;fontSize=11.5;fontColor=#115e59;fontFamily=Helvetica;" value="&lt;b&gt;Bước B: ColumnTransformer (Mọi tham số chỉ .fit() trên Train Fold → .transform() lên Val Fold)&lt;/b&gt;" vertex="1">
+          <mxGeometry height="125" width="670" x="95" y="555" as="geometry" />
+        </mxCell>
+        <mxCell id="ct_num" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#0f766e;strokeWidth=1.2;fontSize=11;fontColor=#1e293b;fontFamily=Helvetica;" value="&lt;b&gt;Nhánh Biến số (4 cột)&lt;/b&gt;&lt;br&gt;tenure, MonthlyCharges, TotalCharges, num_services&lt;br&gt;&lt;i&gt;SimpleImputer(constant=0) → StandardScaler()&lt;/i&gt;" vertex="1">
+          <mxGeometry height="70" width="305" x="115" y="595" as="geometry" />
+        </mxCell>
+        <mxCell id="ct_cat" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#0f766e;strokeWidth=1.2;fontSize=11;fontColor=#1e293b;fontFamily=Helvetica;" value="&lt;b&gt;Nhánh Biến phân loại (18 cột)&lt;/b&gt;&lt;br&gt;16 cột gốc + tenure_group + is_autopay&lt;br&gt;&lt;i&gt;OneHotEncoder(handle_unknown=&#39;ignore&#39;)&lt;/i&gt;" vertex="1">
+          <mxGeometry height="70" width="305" x="440" y="595" as="geometry" />
+        </mxCell>
+        <mxCell id="step_model" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;strokeWidth=1.4;fontSize=11;fontColor=#1e3a8a;fontFamily=Helvetica;" value="&lt;b&gt;Bước C: Huấn luyện 6 mô hình &amp;amp; Đánh giá Out-of-Fold (evaluate())&lt;/b&gt;&lt;br&gt;Dummy, Logistic Regression, KNN, Decision Tree, Random Forest, LightGBM (so sánh class_weight=&#39;balanced&#39;)&lt;br&gt;Tổng hợp 5 fold (mean ± std): ROC-AUC | PR-AUC | Precision | Recall | F1 → &lt;b&gt;Chốt USE_FE &amp;amp; Top 2 mô hình&lt;/b&gt;" vertex="1">
+          <mxGeometry height="70" width="670" x="95" y="700" as="geometry" />
+        </mxCell>
+        <mxCell id="test_locked" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef2f2;strokeColor=#dc2626;strokeWidth=1.8;fontSize=12;fontColor=#7f1d1d;fontFamily=Helvetica;spacing=6;" value="&lt;b&gt;4. TẬP TEST ĐỘC LẬP (20%)&lt;/b&gt;&lt;br&gt;1.409 dòng -&amp;nbsp;&lt;b&gt;TRẠNG THÁI: KHÓA CHẶT&lt;/b&gt;&lt;br&gt;(Mục 4, Mục 5, Mục 6)&lt;br&gt;&lt;br&gt;&lt;div&gt;KHÔNG dùng để chọn feature&lt;br&gt;KHÔNG dùng để chọn mô hình&lt;div&gt;KHÔNG dùng để tune tham số&lt;br&gt;KHÔNG dùng để chọn ngưỡng&lt;br&gt;&lt;br&gt;Tỷ lệ Churn = 26,54%&lt;br&gt;&lt;i&gt;(chỉ xác nhận stratify ở EDA)&lt;/i&gt;&lt;/div&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="285" width="290" x="870" y="245" as="geometry" />
+        </mxCell>
+        <mxCell id="final_eval" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#334155;strokeWidth=1.5;fontSize=11.5;fontColor=#1e293b;fontFamily=Helvetica;spacing=6;" value="&lt;b&gt;5. Đánh giá cuối (Mục 7)&lt;/b&gt;&lt;br&gt;&lt;br&gt;Chỉ mở Test &lt;b&gt;1 LẦN DUY NHẤT&lt;/b&gt; sau khi đã khóa:&lt;br&gt;Pipeline cuối (USE_FE=True)&lt;br&gt;1 mô hình tốt nhất + tham số&lt;br&gt;1 ngưỡng phân loại từ OOF&lt;br&gt;&lt;br&gt;→ Chỉ gọi &lt;i&gt;best_pipe.predict()&lt;/i&gt;&lt;br&gt;→ Xuất Confusion Matrix, ROC/PR" vertex="1">
+          <mxGeometry height="220" width="290" x="870" y="585" as="geometry" />
+        </mxCell>
+        <mxCell id="e_split_train" edge="1" parent="1" source="split" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2563eb;strokeWidth=1.6;endArrow=block;endFill=1;fontSize=11;fontColor=#1d4ed8;fontStyle=1;labelBackgroundColor=#ffffff;" target="cv_container" value="80% Train (5.634 dòng)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="720" y="228" />
+              <mxPoint x="430" y="228" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_split_test" edge="1" parent="1" source="split" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#dc2626;strokeWidth=1.6;dashed=1;endArrow=block;endFill=1;fontSize=11;fontColor=#b91c1c;fontStyle=1;labelBackgroundColor=#ffffff;" target="test_locked" value="20% Test (Khóa)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1015" y="210" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_train_fe" edge="1" parent="1" source="train_fold" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0d9488;strokeWidth=1.5;endArrow=block;endFill=1;fontSize=11;fontColor=#0f766e;fontStyle=1;labelBackgroundColor=#ffffff;" target="step_fe" value=".fit_transform()">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_val_fe" edge="1" parent="1" source="val_fold" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#d97706;strokeWidth=1.5;dashed=1;endArrow=block;endFill=1;fontSize=11;fontColor=#b45309;fontStyle=1;labelBackgroundColor=#ffffff;" target="step_fe" value=".transform()">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_fe_ct" edge="1" parent="1" source="step_fe" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.5;endArrow=block;endFill=1;" target="step_ct" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_ct_model" edge="1" parent="1" source="step_ct" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.5;endArrow=block;endFill=1;" target="step_model" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_test_final" edge="1" parent="1" source="test_locked" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#dc2626;strokeWidth=1.5;dashed=1;endArrow=block;endFill=1;fontSize=11;fontColor=#b91c1c;fontStyle=1;labelBackgroundColor=#ffffff;" target="final_eval" value="Mở 1 lần">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_pipe_final" edge="1" parent="1" source="step_model" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1e293b;strokeWidth=1.6;endArrow=block;endFill=1;fontSize=11;fontColor=#1e293b;fontStyle=1;labelBackgroundColor=#ffffff;" target="final_eval" value="Pipeline đã khóa">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
